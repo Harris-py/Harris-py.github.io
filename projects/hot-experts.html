@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hot-experts | Muhammad Haris</title><meta name="description" content="Runs large AI models on a 2019 laptop with a 4 GB graphics card."><meta property="og:title" content="hot-experts | Muhammad Haris"><meta property="og:description" content="Runs large AI models on a 2019 laptop with a 4 GB graphics card.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2318181b'/><text x='16' y='22' font-family='Arial' font-size='17' font-weight='700' fill='white' text-anchor='middle'>H</text></svg>">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Muhammad Haris</a><nav><a href="../#projects">Projects</a><a href="https://github.com/Harris-py">GitHub</a><a href="mailto:m.haris2124@gmail.com">Email</a></nav></div></header>
+<main class="wrap">
+<article class="proj"><a class="back" href="../#projects">All projects</a><h1>hot-experts</h1><p class="lead">Runs large AI models on a 2019 laptop with a 4 GB graphics card.</p><div class="btns"><a class="btn" href="https://github.com/Harris-py/hot-experts">View the code</a></div>
+<div class="lead-media"><div class="panel"><div class="race"><h4>Same model, same laptop</h4><div class="lane own"><p><span>hot-experts</span><b><output data-rate="30.5">30.5</output> tokens/s</b></p><div class="track"><i data-rate="30.5" style="width:100.0%"></i></div></div><div class="lane "><p><span>Stock llama.cpp, best setup</span><b><output data-rate="26.0">26.0</output> tokens/s</b></p><div class="track"><i data-rate="26.0" style="width:85.2%"></i></div></div><small>LFM2 8B on a 4 GB graphics card. hot-experts is the average of 3 runs.</small></div></div></div>
+<dl class="facts"><div><dt>faster on an 8B model</dt><dd>17–25%</dd></div><div><dt>largest model benchmarked</dt><dd>24B</dd></div></dl>
+<div class="cols"><section><h2>Why I built it</h2><p>Mixture-of-experts models use a few parts of themselves far more often than the rest. hot-experts measures which parts those are and keeps them on the graphics card.</p></section><section><h2>What it does</h2><ul><li>Reaches 30.5 to 32.5 tokens per second on LFM2 8B, against 26.0 for the best stock llama.cpp setup.</li><li>Runs LFM2.5 24B at about 14 tokens per second, the same speed as stock.</li><li>Gives the same output as stock llama.cpp for the same weights.</li><li>Keeps a public notebook of what worked and what did not.</li></ul></section></div>
+<p class="meta"><b>Built with</b> C++, Vulkan, llama.cpp, Python</p>
+<a class="next" href="zimma.html"><span>Next project</span><b>Zimma</b></a></article></main>
+<footer class="wrap"><span>Muhammad Haris, Lahore</span><a href="mailto:m.haris2124@gmail.com">m.haris2124@gmail.com</a></footer>
+<script src="../site.js" defer></script></body></html>
