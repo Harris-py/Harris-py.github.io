@@ -4,7 +4,7 @@
 const cv = document.getElementById('balls'), gl = cv && cv.getContext('webgl2', {antialias: true, alpha: false, powerPreference: 'high-performance'})
 if (!gl) { document.documentElement.classList.add('nogl'); return }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, root = document.documentElement
-const N = innerWidth < 800 ? 5000 : 11000, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), TAU = Math.PI * 2
+const small = innerWidth < 800, FEW = small ? 5000 : 11000, N = small ? 9000 : 17000, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), TAU = Math.PI * 2
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => (x = clamp(x), x * x * (3 - 2 * x)), mix = (a, b, x) => a + (b - a) * x
 
 // ---------- shapes: each builder gets a ball spacing and returns [x, y, z, colour, flag] ----------
@@ -28,15 +28,25 @@ const ball = (o, cx, cy, cz, R, s, col, at = () => 1) => {
 const shapes = {
   haris: aspect => { const w = Math.min(aspect * (aspect < 1 ? 1.84 : 1.74), 3.4), h = w * .3, hit = letters('HARIS', w, h)
     return s => { const o = []; for (let l = -3; l <= 3; l++) { let row = 0; for (let y = -h / 2; y < h / 2; y += s * .866, row++) for (let x = -w / 2 + (row % 2 + (l & 1)) * s / 2; x < w / 2; x += s) if (hit(x, y)) o.push([x, y, l * s * .82, [255, 60, 40], 0]) } return o }; },
-  heart: () => { const f = (x, y, z) => { const a = x * x + 2.25 * z * z + y * y - 1; return a * a * a - x * x * y * y * y - .1125 * z * z * y * y * y }
-    const at = (x, y, z) => { let a = 0, b = 2; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; f(x * m, y * m, z * m) < 0 ? a = m : b = m } return a }
-    return s => { const o = []; ball(o, 0, -.08, 0, .82, s, hex('#fff1ea'), at); return o } },
+  phone: () => { // the Zimma app; its screen has the shape of the film, so it can turn into the film's frame
+    const c = document.createElement('canvas'), w = .95, h = 1.689, b = .07; c.width = 380; c.height = 676; const x = c.getContext('2d', {willReadFrequently: true})
+    x.fillStyle = '#0b0b0d'; x.fillRect(0, 0, 380, 676); x.textAlign = 'center'; const say = (t, y, f, col) => { x.fillStyle = col; x.font = `700 ${f}px Instrument`; x.fillText(t, 190, y) }, btn = (y, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(28, y, 324, 92, 26); x.fill() }
+    say('ZIMMA', 84, 50, '#ff4a36'); say('Are you OK?', 178, 58, '#ffffff'); say('24', 366, 206, '#ffffff'); btn(432, '#1fa04b'); btn(546, '#46464d'); say("I'm OK", 495, 50, '#ffffff'); say('Send help', 609, 50, '#ffffff')
+    const d = x.getImageData(0, 0, 380, 676).data, W = w + b * 2, H = h + b * 2, R = .17
+    return s => { const o = [], nx = Math.round(W / s), ny = Math.round(H / s); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const px = (i / nx - .5) * W, py = (j / ny - .5) * H, qx = Math.max(0, Math.abs(px) - W / 2 + R), qy = Math.max(0, Math.abs(py) - H / 2 + R), e = Math.hypot(qx, qy); if (e > R) continue
+        const inside = Math.abs(px) < w / 2 && Math.abs(py) < h / 2, k = (Math.min(675, Math.floor((.5 - py / h) * 676)) * 380 + Math.min(379, Math.floor((px / w + .5) * 380))) * 4; o.push([px, py, 0, inside ? [d[k], d[k + 1], d[k + 2]] : hex('#24242a'), 1])
+        const rim = Math.min(W / 2 - Math.abs(px), H / 2 - Math.abs(py)) < s * .9 || e > R - s * 1.1; if (rim) for (let z = 1; z < 9; z++) o.push([px, py, -z * s, hex(z > 1 && z < 8 ? '#a9a9b4' : '#5a5a64'), 1]) } return o } },
   chip: () => { const hit = letters('8086', 1.35, .46), body = hex('#070d33'), ink = hex('#ffffff')
     return s => { const o = []; box(o, 0, 0, 0, 1.9, .98, .24, s, (x, y, top) => top && hit(x, y) ? ink : top && Math.hypot(x + .95, y) < .12 ? hex('#4d6bff') : body)
       for (let i = 0; i < 10; i++) for (const q of [-1, 1]) { box(o, -.81 + i * .18, q * .57, 0, .08, .14, .05, s, hex('#c9d4ff')); box(o, -.81 + i * .18, q * .63, -.13, .08, .04, .22, s, hex('#c9d4ff')) } return o } },
-  team: () => s => { const o = [], cols = ['#d97757', '#0f8f6c', '#7b61ff', '#2f6bff', '#e0408a', '#f0a400', '#3a3a3f', '#22a6c9']; ball(o, 0, 0, 0, .3, s, hex('#17171a'))
-    cols.forEach((c, i) => { const a = i / 8 * TAU + .2, p = [Math.cos(a) * .92, Math.sin(a) * .92, i % 2 ? .32 : -.32]; ball(o, ...p, .17, s, hex(c)); const n = Math.round(.55 / s * 1.4)
-      for (let k = 0; k < n; k++) for (let e = 0; e < 3; e++) { const q = .31 + k / n * .5, g = e / 3 * TAU + k * .5; o.push([p[0] * q / .97 + Math.cos(g) * s * .5, p[1] * q / .97 + Math.sin(g) * s * .5, p[2] * q, hex('#8b887e'), 1]) } }); return o },
+  team: () => { // the hub, with one app tile for each agent
+    const c = document.createElement('canvas'); c.width = 768; c.height = 96; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(icons, 0, 0); const d = x.getImageData(0, 0, 768, 96).data, Q = .47, R = .12
+    return s => { const o = [], n = Math.round(Q / s); ball(o, 0, 0, 0, .25, s * 2, hex('#17171a')); o.forEach(p => p[5] = 2)
+      for (let t = 0; t < 8; t++) { const a = Math.PI / 2 + .39 - t / 8 * TAU, cx = Math.cos(a) * .96, cy = Math.sin(a) * .96, cz = t % 2 ? .1 : -.1
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const px = (i / n - .5) * Q, py = (j / n - .5) * Q, e = Math.hypot(Math.max(0, Math.abs(px) - Q / 2 + R), Math.max(0, Math.abs(py) - Q / 2 + R)); if (e > R) continue
+          const k = (Math.min(95, Math.floor((.5 - py / Q) * 96)) * 768 + t * 96 + Math.min(95, Math.floor((px / Q + .5) * 96))) * 4, col = [d[k], d[k + 1], d[k + 2]]; o.push([cx + px, cy + py, cz, col, 1])
+          if (Math.min(Q / 2 - Math.abs(px), Q / 2 - Math.abs(py)) < s * .9 || e > R - s * 1.1) for (let z = 1; z < 6; z++) o.push([cx + px, cy + py, cz - z * s, hex(t === 4 ? '#0b7d61' : '#c9c6bb'), 1]) }
+        const m = Math.round(.5 / s / 1.5); for (let k = 0; k < m; k++) { const q = .25 + k / m * .52; o.push([cx * q / .96, cy * q / .96, cz * q - .04, hex('#77746b'), 1, 1.5]) } } return o } },
   cubes: () => { const hot = new Set([3, 14, 22, 27, 31, 47, 51, 60, 63]); return s => { const o = []; for (let i = 0; i < 64; i++) box(o, (i % 4 - 1.5) * .43, ((i >> 2) % 4 - 1.5) * .43, ((i >> 4) - 1.5) * .43, .27, .27, .27, s, hex(hot.has(i) ? '#fff2a8' : '#34120a'), hot.has(i) ? .5 : 1); return o } },
   dna: () => s => { const o = [], L = 2.5, turns = 2.1, R = .43, tube = .085, c = [hex('#5b2fd0'), hex('#a26bf2')]
     const arc = Math.hypot(L, TAU * turns * R), rings = Math.round(arc / s), per = Math.round(TAU * tube / s)
@@ -46,11 +56,11 @@ const shapes = {
       for (let k = 1; k < n; k++) for (let e = 0; e < 5; e++) { const g = e / 5 * TAU, m = k / n; o.push([mix(p[0], q[0], m), (v - .5) * L + Math.cos(g) * .03, mix(p[1], q[1], m) + Math.sin(g) * .03, hex((m < .5) === (i % 3 > 0) ? '#f0357f' : '#4f8df7'), 1]) } }
     return o },
 }
-const make = build => { // finds the spacing that uses about N balls
-  let a = .008, b = .2; for (let i = 0; i < 11; i++) { const m = (a + b) / 2; build(m).length > N ? a = m : b = m }
-  const o = build(b), n = o.length, r = b * (build.k || .66); o.forEach(p => p.key = p[0] + (Math.random() - .5) * .35); while (o.length < N) { const p = o[Math.random() * n | 0].slice(); p.key = p[0]; o.push(p) }
+const make = (build, most = FEW) => { // finds the spacing that uses about N balls
+  let a = .008, b = .2; for (let i = 0; i < 11; i++) { const m = (a + b) / 2; build(m).length > most ? a = m : b = m }
+  const o = build(b), n = o.length, r = b * (most > FEW ? .84 : .66); o.forEach(p => p.key = p[0] + (Math.random() - .5) * .35); while (o.length < N) { const p = o[Math.random() * n | 0].slice(); p.key = p[0]; o.push(p) }
   o.length = N; o.sort((p, q) => p.key - q.key) // left to right, so a change sweeps across the screen
-  const P = new Float32Array(N * 4), C = new Uint8Array(N * 4); o.forEach((p, i) => { P.set([p[0], p[1], p[2], r], i * 4); C.set([...p[3], p[4] * 255], i * 4) })
+  const P = new Float32Array(N * 4), C = new Uint8Array(N * 4); o.forEach((p, i) => { P.set([p[0], p[1], p[2], r * (p[5] || 1)], i * 4); C.set([...p[3], p[4] * 255], i * 4) })
   const pb = gl.createBuffer(), cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, C, gl.STATIC_DRAW); return {pb, cb}
 }
 
@@ -65,7 +75,7 @@ float m=1.-smoothstep(-.004,.004,length(q)-R-wave*(.5+R));if(w<=0.)m=0.;if(w>=1.
 vec3 c=mix(A,B,m);c+=(dot(c,vec3(.33))<.06?.05:.07)*vec3(1.)*(.55-.45*length(q-vec2(.3*asp,.35)))*(.4+c);
 c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/255.;o=vec4(c,1.);}`, [])
 const dots = program(`in vec4 a,b,ca,cb,rnd;out vec3 col;out float hot;out float dep;out float rad;
-uniform mat3 MA,MB;uniform vec4 oa,ob;uniform float t,halo,time,asp,H,intro,stream,rip;uniform vec2 mouse,rc;
+uniform mat3 MA,MB;uniform vec4 oa,ob;uniform float t,halo,time,asp,H,intro,stream,rip;uniform vec2 mouse,rc;uniform float still;
 vec3 band(float x){x=fract(x)*5.;vec3 c[6]=vec3[6](vec3(1.,.16,.11),vec3(1.,.42,.05),vec3(1.,.78,.12),vec3(1.,.27,.5),vec3(.5,.33,1.),vec3(1.,.16,.11));int i=int(x);return mix(c[i],c[i+1],smoothstep(0.,1.,fract(x)));}
 vec3 pick(vec4 c,vec3 p){return c.a<.2?band(p.x*.17-time*.07+p.y*.12+.1):c.rgb;}
 void main(){
@@ -74,7 +84,7 @@ void main(){
  vec3 dir=normalize(rnd.xyz-.5);float an=arc*(1.1+rnd.y);mat2 tw=mat2(cos(an),sin(an),-sin(an),cos(an));p.xz=mix(p.xz,tw*p.xz,.6);
  p+=arc*(dir*.34+.16*vec3(sin(p.y*5.+time),cos(p.x*4.+time*1.1),sin(p.x*3.)));
  float e=1.-pow(1.-clamp(intro*1.5-.5*rnd.w,0.,1.),4.);float sp=(1.-e)*(5.+rnd.z*3.);p=mix(vec3(cos(sp+rnd.x*6.28)*2.4*asp*(.4+rnd.y),sin(sp+rnd.x*6.28)*2.2*(.4+rnd.y),rnd.z*5.-1.5),p,e);
- p.z+=.045*sin(p.x*2.6-time*1.5)*(1.-halo);
+ p.z+=.045*sin(p.x*2.6-time*1.5)*(1.-halo)*(1.-still);
  float h=smoothstep(0.,1.,clamp(halo*1.6-.6*rnd.x,0.,1.));
  vec3 f=vec3((rnd.x*2.-1.)*asp*1.25,fract(rnd.y+stream*(.25+rnd.z*.5)+time*.012)*3.-1.5,rnd.z*3.2-1.7);
  p=mix(p,f,h);r*=mix(1.,rnd.w>.93?1.6+2.4*fract(rnd.w*97.):0.,h);
@@ -93,12 +103,13 @@ const R4 = new Float32Array(N * 4).map(Math.random), rb = gl.createBuffer(); gl.
 const rot = (yaw, pitch, roll, spin = 0) => { const m = (a, b) => { const o = []; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o.push(a[r] * b[c * 3] + a[r + 3] * b[c * 3 + 1] + a[r + 6] * b[c * 3 + 2]); return o }
   const Y = a => [Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)], X = a => [1, 0, 0, 0, Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a)], Z = a => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1]
   return m(X(pitch), m(Y(yaw), m(Z(roll), Y(spin)))) }
-const order = ['haris', 'heart', 'chip', 'team', 'cubes', 'dna']
+const order = ['haris', 'phone', 'chip', 'team', 'cubes', 'dna']
 const pose = (i, T, turn) => { const wide = asp > 1, S = Math.min(.84, asp * .84), ox = wide ? asp * .42 : 0, oy = wide ? .06 : .34, mx = eye[0] * .28, my = -eye[1] * .2
   if (!i) return [rot(Math.sin(T * .5) * .3 + mx * 1.2, Math.sin(T * .37) * .1 - .1 + my, 0), [0, wide ? .2 : .3, 0, 1]]
-  if (i === 1) { const b = T * 1.15 % 1, beat = Math.exp(-Math.pow((b - .12) * 14, 2)) + .55 * Math.exp(-Math.pow((b - .34) * 14, 2)); return [rot(Math.sin(T * .6) * .4 + mx + turn * .9, my, 0), [ox, oy, 0, S * (1 + beat * .085)]] }
+  if (i === 1) { const k = dock.k, z = mix(wide ? S * 1.02 : S * 1.25, dock.s, k), sway = 1 - k // turns on its side and lands around the film
+    return [rot((Math.sin(T * .6) * .3 - .3 + mx * 1.3 + turn * .5) * sway, (Math.sin(T * .45) * .08 + my) * sway, mix(.07, -Math.PI / 2, k)), [mix(ox, 0, k), mix(oy, dock.y, k), 0, z]] }
   if (i === 2) return [rot(Math.sin(T * .45) * .28 - .35 + mx + turn * .6, -.55 + my, .12), [ox, oy, 0, S * .98]]
-  if (i === 3) return [rot(Math.sin(T * .4) * .45 + mx, -.35 + my, T * .16 + turn), [ox, oy, 0, S * .84]]
+  if (i === 3) return [rot(Math.sin(T * .5) * .34 + mx, Math.sin(T * .4) * .1 - .06 + my, Math.sin(T * .33) * .07 + turn * .25), [wide ? asp * .48 : 0, wide ? .14 : oy, 0, wide ? S * .76 : S * .96]]
   if (i === 4) return [rot(.7 + T * .16 + mx + turn, .5 + my, 0), [ox, oy, 0, S * .74]]
   return [rot(mx, my, -.38, T * .55 + turn * 2.4), [ox, oy, 0, S * .8]] }
 
@@ -110,11 +121,12 @@ let quality = 2
 const size = () => { dpr = Math.min(devicePixelRatio, quality); W = cv.clientWidth; H = cv.clientHeight; asp = W / H; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
   if (Math.abs(asp - builtFor) > .02) { if (S[0]) { gl.deleteBuffer(S[0].pb); gl.deleteBuffer(S[0].cb) } S[0] = make(shapes.haris(asp)); builtFor = asp } }
 const top = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y }
-let marks = []
-const measure = () => { marks = secs.map(s => { const r = s.querySelector('.reel'); return {a: top(s), r: top(r), e: top(r) + r.offsetHeight} }) }
+let marks = [], frame = {}
+const dock = {k: 0, y: 0, s: 1}
+const measure = () => { marks = secs.map(s => { const r = s.querySelector('.reel'); return {a: top(s), r: top(r), e: top(r) + r.offsetHeight} }); const f = secs[0].querySelector('.in'); frame = {w: f.offsetWidth, h: f.offsetHeight, top: parseFloat(getComputedStyle(f).top) || 0} }
 const where = y => { const v = innerHeight; let from = 0, t = 0, halo = 0, wipe = 0, turn = 0 // which two shapes, how far between them, how scattered
   const m0 = marks[0]; if (y < m0.a - v * .02) { t = clamp((y - v * .12) / (m0.a - v * .5)); return {from: 0, t, halo, wipe: ease(clamp((t - .25) / .6)), turn: 0} }
-  for (let i = 0; i < marks.length; i++) { const m = marks[i]; if (y >= m.e - v * .05 && i < marks.length - 1) continue; from = i + 1; const out = ease((y - (m.r - v)) / (v * .8)), span = m.e - v - m.r, mid = clamp((y - m.r - span * .1) / (span * .75)), back = i < marks.length - 1 ? ease((y - (m.e - v * .92)) / (v * .8)) : 0
+  for (let i = 0; i < marks.length; i++) { const m = marks[i], land = i === 0; if (y >= m.e - v * .05 && i < marks.length - 1) continue; from = i + 1; const span = m.e - v - m.r, out = land ? ease((y - m.r - span * .3) / (span * .4)) : ease((y - (m.r - v)) / (v * .8)), mid = clamp((y - m.r - span * (land ? .35 : .1)) / (span * (land ? .6 : .75))), back = i < marks.length - 1 ? ease((y - (m.e - v * .92)) / (v * .8)) : 0
     t = mid; halo = out * (1 - back); wipe = ease(mid); turn = clamp((y - m.a + v) / (m.r - m.a + v)) - .5; break }
   return {from, t, halo, wipe, turn} }
 let sy = scrollY, vel = 0, t0 = 0, last = 0, slow = 0, rip = 9, rc = [0, 0], shown = -1
@@ -126,13 +138,14 @@ const draw = (T, intro, s) => { const A = S[s.from], end = s.from >= order.lengt
   bind(0, A.pb, gl.FLOAT, false); bind(1, B.pb, gl.FLOAT, false); bind(2, A.cb, gl.UNSIGNED_BYTE, true); bind(3, B.cb, gl.UNSIGNED_BYTE, true); bind(4, rb, gl.FLOAT, false)
   const [ma, oa] = pose(s.from, T, s.turn), [mb, ob] = pose(end ? s.from : s.from + 1, T, s.from ? -.5 : -.5), u = dots.u
   gl.uniformMatrix3fv(u.MA, false, ma); gl.uniformMatrix3fv(u.MB, false, mb); gl.uniform4fv(u.oa, oa); gl.uniform4fv(u.ob, ob)
-  gl.uniform1f(u.t, end ? 0 : s.t); gl.uniform1f(u.halo, s.halo); gl.uniform1f(u.time, T); gl.uniform1f(u.asp, asp); gl.uniform1f(u.H, cv.height); gl.uniform1f(u.intro, intro); gl.uniform1f(u.stream, sy / innerHeight * .5); gl.uniform1f(u.rip, rip); gl.uniform2fv(u.mouse, M); gl.uniform2fv(u.rc, rc)
+  gl.uniform1f(u.t, end ? 0 : s.t); gl.uniform1f(u.halo, s.halo); gl.uniform1f(u.still, s.from === 1 ? dock.k : 0); gl.uniform1f(u.time, T); gl.uniform1f(u.asp, asp); gl.uniform1f(u.H, cv.height); gl.uniform1f(u.intro, intro); gl.uniform1f(u.stream, sy / innerHeight * .5); gl.uniform1f(u.rip, rip); gl.uniform2fv(u.mouse, M); gl.uniform2fv(u.rc, rc)
   gl.drawArrays(gl.POINTS, 0, N) }
 const nav = document.querySelector('.dots'), links = nav ? [...nav.children] : [], say = document.querySelector('.say')
 const page = (y, s) => { const v = innerHeight, i = s.t > .5 && s.from < secs.length ? s.from + 1 : s.from
   if (i !== shown) { shown = i; root.style.setProperty('--now', fgs[i]); links.forEach((l, k) => l.toggleAttribute('aria-current', k === i)); sound.note(i) }
   say.style.opacity = 1 - clamp((y - v * .15) / (v * .35)); say.style.transform = `translateY(${-clamp(y / v) * 60}px)`; say.style.pointerEvents = y > v * .4 ? 'none' : ''
   root.classList.toggle('past', y > marks[marks.length - 1].e - v * .5)
+  if (secs[0]._k !== dock.k) { secs[0]._k = dock.k; secs[0].querySelector('.pin').style.opacity = clamp(1 - dock.k * 3) }
   secs.forEach((e, k) => { const d = clamp((y - marks[k].a + v * .62) / (v * .72)); if (e._d !== d) { e._d = d; e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--f', ease((d - .62) / .3).toFixed(3)) } }) }
 
 // ---------- sound: off until asked for, made in the browser ----------
@@ -150,12 +163,13 @@ const tick = now => { requestAnimationFrame(tick); if (document.hidden) { last =
   if (!t0) t0 = now; const dt = Math.min(50, now - (last || now)), f = 1 - Math.pow(.0012, dt / 1000 * 1.35); last = now
   const old = sy; sy = Math.abs(scrollY - sy) < .2 ? scrollY : sy + (scrollY - sy) * f; vel = Math.abs(sy - old) / innerHeight; sound.wind(vel)
   for (let i = 0; i < 2; i++) { eye[i] += (want[i] - eye[i]) * f * .5; M[i] = Mw[i] > 5 ? Mw[i] : M[i] > 5 ? Mw[i] : M[i] + (Mw[i] - M[i]) * f } rip += dt / 1000
-  const covered = sy > marks[marks.length - 1].e; cv.style.visibility = covered ? 'hidden' : ''; const s = where(sy); page(sy, s); if (covered) return
+  const covered = sy > marks[marks.length - 1].e; cv.style.visibility = covered ? 'hidden' : ''; const s = where(sy); { const m = marks[0]; dock.k = ease((scrollY - m.r + innerHeight * .95) / (innerHeight * .85)); dock.y = 1 - 2 * (Math.max(m.r - scrollY, frame.top) + frame.h / 2) / H; dock.s = 2 * frame.h / H / .95 } page(sy, s); if (covered) return
   draw((now - t0) / 1000, clamp((now - t0) / 2600), s)
   if (now - t0 > 3000 && quality > 1) { slow = slow * .96 + dt * .04; if (slow > 27) { quality = 1; size() } } } // slower computers get a lighter picture
-document.fonts.load('700 100px Instrument').then(() => { size(); if (!secs.length) return
-  if (calm) { root.classList.add('still'); size(); const once = () => draw(1.2, 1, {from: 0, t: 0, halo: 0, wipe: 0, turn: 0}); S[1] = S[0]; once(); addEventListener('resize', () => { size(); S[1] = S[0]; once() }); return }
-  root.classList.add('live'); size(); ['heart', 'chip', 'team', 'cubes', 'dna'].forEach(k => S.push(make(shapes[k]()))); measure()
+const icons = new Image(); icons.src = 'img/agents.png'
+Promise.all([document.fonts.load('700 100px Instrument'), icons.decode()]).then(() => { size(); if (!secs.length) return
+  if (calm) { root.classList.add('still'); size(); dock.k = 0; const once = () => draw(1.2, 1, {from: 0, t: 0, halo: 0, wipe: 0, turn: 0}); S[1] = S[0]; once(); addEventListener('resize', () => { size(); S[1] = S[0]; once() }); return }
+  root.classList.add('live'); size(); order.slice(1).forEach(k => S.push(make(shapes[k](), k === 'phone' || k === 'team' ? N : FEW))); measure()
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior: 'instant'}); sy = scrollY
   addEventListener('resize', () => { size(); measure() }); addEventListener('load', measure)
   addEventListener('pointermove', e => { want[0] = e.clientX / innerWidth * 2 - 1; want[1] = 1 - e.clientY / innerHeight * 2; if (e.pointerType === 'mouse') { Mw[0] = want[0] * asp; Mw[1] = want[1] } }, {passive: true})

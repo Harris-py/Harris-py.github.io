@@ -180,10 +180,11 @@ def show(p,root='',eager=False):
     return f'<div class="show film"><video muted playsinline preload="none" aria-label="Short film about {h(p["name"])}"><source src="{root}media/{p["film"]}.mp4" type="video/mp4"></video>{c}<button type="button" aria-label="Play film"></button></div>'
 def stack(p): return '<ul class="stack">'+''.join(f'<li>{h(x)}</li>' for x in p['stack'].split(', '))+'</ul>'
 SPLIT={'emu8086-lab-studio':['EMU8086','Lab Studio'],'oncovariant':['Onco','Variant AI']}  # names drawn on two lines
+SMALL={'switchboard':'Claude Code and Codex work today. The others are coming.'}
 def drawn(p):
     l=SPLIT.get(p['slug'],[p['name']])
     return f'<svg class="name" style="--n:{len(l)}" role="img" aria-label="{h(p["name"])}"><text>'+''.join(f'<tspan x=".03em" y="{.8+.95*i:.2f}em">{h(x)}</tspan>' for i,x in enumerate(l))+'</text></svg>'
-panels=''.join(f'''<section class="proj" id="{p['slug']}" style="--bg:{p['bg']};--fg:{p['fg']}"><div class="stage"><div class="pin"><h2><a href="projects/{p['slug']}.html">{drawn(p)}</a></h2><div class="cap"><p>{h(p['line'])}</p>{stack(p)}</div></div></div><div class="reel"><div class="in">{show(p,eager=i==0)}</div></div></section>''' for i,p in enumerate(PROJECTS[:FEATURED]))
+panels=''.join(f'''<section class="proj" id="{p['slug']}" style="--bg:{p['bg']};--fg:{p['fg']}"><div class="stage"><div class="pin"><h2><a href="projects/{p['slug']}.html">{drawn(p)}</a></h2><div class="cap"><p>{h(p['line'])}</p>{f'<p class="small">{SMALL[p["slug"]]}</p>' if p['slug'] in SMALL else ''}{stack(p)}</div></div></div><div class="reel"><div class="in">{show(p,eager=i==0)}</div></div></section>''' for i,p in enumerate(PROJECTS[:FEATURED]))
 dots='<nav class="dots" aria-label="Jump to a project"><a href="#top" aria-label="Top"></a>'+''.join(f'<a href="#{p["slug"]}" aria-label="{h(p["name"])}"></a>' for p in PROJECTS[:FEATURED])+'</nav>'
 cards=''.join(f'''<article class="card">{show(p)}<h3><a href="projects/{p['slug']}.html">{h(p['name'])}</a></h3><p>{h(p['line'])}</p></article>''' for p in PROJECTS[FEATURED:])
 SKILLS=[('Languages','Python, C, C++, Rust, TypeScript, JavaScript, Java, SQL'),('AI and machine learning','Model training, fine-tuning, PyTorch, TensorFlow, scikit-learn'),('Web','Node.js, React, FastAPI, Flask'),('Databases','PostgreSQL, SQLite, MongoDB, Supabase'),('Tools','Git, Docker, Linux, Claude Code'),('Hardware','ESP32, Arduino, Raspberry Pi, embedded systems')]
