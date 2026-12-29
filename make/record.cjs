@@ -1,0 +1,5 @@
+// Saves a film as numbered frames: PW=/path/to/@playwright/test node make/record.cjs <film> <folder>
+const {chromium}=require(process.env.PW||'@playwright/test'),fs=require('fs'),path=require('path'),[,,f,out]=process.argv
+;(async()=>{const b=await chromium.launch({channel:'chromium'});fs.mkdirSync(out,{recursive:true});const u='file://'+path.join(__dirname,'films.html')+'?f='+f,N=3,FPS=25,L=[]
+const ps=await Promise.all([...Array(N)].map(async()=>{const p=await b.newPage({viewport:{width:1280,height:720}});await p.goto(u);await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});return p}));const n=Math.floor(await ps[0].evaluate(()=>DUR)*FPS)
+await Promise.all(ps.map(async(p,k)=>{for(let i=k;i<n;i+=N){await p.evaluate(t=>seek(t),i/FPS);const q=path.resolve(out,String(i).padStart(4,0)+'.jpg');await p.screenshot({path:q,type:'jpeg',quality:93});L[i]={f:q,t:i/FPS}}}));fs.writeFileSync(out+'.json',JSON.stringify(L));console.log(f,n);await b.close()})()

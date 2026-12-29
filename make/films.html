@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>Short films. films.html?f=emu8086-lab-studio, then call seek(seconds)</title>
+<style>
+@font-face{font-family:IS;src:url(../fonts/instrument-sans.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}body{width:1280px;height:720px;overflow:hidden;font-family:IS;-webkit-font-smoothing:antialiased}
+.s{position:absolute;inset:0;overflow:hidden;visibility:hidden}.t{position:absolute;left:70px;top:58px;font-weight:700;font-size:96px;letter-spacing:-.045em;line-height:.95;z-index:3}
+.big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:700;font-size:120px;letter-spacing:-.045em;line-height:.98}
+.w{position:absolute;left:0;right:0;top:180px;bottom:0;overflow:hidden}.w .p{margin-top:-170px}.p{position:absolute;box-shadow:0 34px 80px rgba(0,0,0,.42);border-radius:14px}
+.g{position:absolute;left:250px;top:250px;width:780px;display:grid;grid-template-columns:repeat(13,1fr);gap:9px}.g i{aspect-ratio:1;border-radius:9px;background:#28160e}
+.lane{position:absolute;left:90px;right:90px}.lane p{display:flex;justify-content:space-between;font-size:38px;font-weight:600;margin-bottom:12px}.lane div{height:76px;border-radius:14px;background:#22130c;overflow:hidden}.lane i{display:block;height:100%;border-radius:14px}
+</style><body></body><script>
+const f=new URLSearchParams(location.search).get('f'),B=document.body
+const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),4),io=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},mix=(a,b,x)=>a+(b-a)*x
+const S=[];const add=(d,html,draw)=>{const e=document.createElement('section');e.className='s';e.innerHTML=html;B.append(e);const at=S.length?S.at(-1).at+S.at(-1).d:0;S.push({e,d,at,draw,q:x=>e.querySelector(x),qa:x=>[...e.querySelectorAll(x)]})}
+const zoom=(el,a,b,x)=>el.style.transform=`translate(${mix(a[0],b[0],x)}px,${mix(a[1],b[1],x)}px) scale(${mix(a[2],b[2],x)})`
+if(f==='emu8086-lab-studio'){B.style.cssText='background:#1238e0;color:#fff'
+ add(3,'<div class="t">Write it.</div><div class="w"><img class="p" src="art/emu-ed.webp" style="width:980px;left:250px;top:190px;transform-origin:0 0"></div>',(s,t)=>zoom(s.q('img'),[0,120*(1-ease(t/.8)),1],[-120,-150,1.5],io((t-1)/1.6)))
+ add(3.6,'<div class="t">Step through it.</div><div class="w"><img class="p" src="art/emu-db.webp" style="width:1040px;left:200px;top:190px;transform-origin:0 0"></div>',(s,t)=>zoom(s.q('img'),[0,120*(1-ease(t/.8)),1],[-130,-150,2.05],io((t-1.1)/1.7)))
+ add(2.4,'<div class="big"><span>16-bit and 32-bit.</span><span>One app.</span></div>',(s,t)=>s.qa('span').forEach((e,i)=>{const x=ease((t-.1-i*.45)/.7);e.style.cssText=`opacity:${x};transform:translateY(${60*(1-x)}px)`}))}
+if(f==='lab-report-studio'){B.style.cssText='background:#ffd02e;color:#17130a'
+ add(3,'<div class="t">Run the code.</div><div class="w"><img class="p" src="art/lab-run.webp" style="width:1100px;left:140px;top:190px;transform-origin:0 0"></div>',(s,t)=>zoom(s.q('img'),[0,120*(1-ease(t/.8)),1],[-200,-120,1.4],io((t-1)/1.6)))
+ add(3,'<div class="t">Check it.</div><div class="w"><img class="p" src="art/lab-check.webp" style="width:1100px;left:140px;top:190px;transform-origin:0 0"></div>',(s,t)=>zoom(s.q('img'),[0,120*(1-ease(t/.8)),1],[-120,-330,1.4],io((t-1)/1.6)))
+ add(3,'<div class="t">Get the report.</div>'+[1,2,3].map(i=>`<img class="p" src="art/page${i}.webp" style="border-radius:4px;width:400px;left:440px;top:190px">`).join(''),(s,t)=>s.qa('img').forEach((e,i)=>{const x=ease((t-.15*i)/.9),y=io((t-1)/1);e.style.transform=`translate(${(i-1)*330*y}px,${600*(1-x)}px) rotate(${(i-1)*7*y}deg)`}))
+ add(2.2,'<div class="big"><span>30 minutes,</span><span>down to about 5.</span></div>',(s,t)=>s.qa('span').forEach((e,i)=>{const x=ease((t-.1-i*.45)/.7);e.style.cssText=`opacity:${x};transform:translateY(${60*(1-x)}px)`}))}
+if(f==='hot-experts'){B.style.cssText='background:#0d0705;color:#fff'
+ const hot=[4,16,17,29,31,43,57,58];const cells='<div class="g">'+'<i></i>'.repeat(65)+'</div>'
+ add(2.6,'<div class="t">Many small experts.</div>'+cells,(s,t)=>s.qa('.g i').forEach((e,i)=>{const x=ease((t-i*.018)/.5);e.style.cssText=`opacity:${x};transform:scale(${x})`}))
+ add(2.8,'<div class="t">Only a few stay busy.</div>'+cells,(s,t)=>s.qa('.g i').forEach((e,i)=>{if(hot.includes(i)){const x=ease((t-.3-hot.indexOf(i)*.12)/.5),p=.75+.25*Math.sin(t*6+i);e.style.cssText=`background:rgb(${mix(40,255,x)},${mix(22,118,x)},${mix(14,24,x)});box-shadow:0 0 ${50*x*p}px #ff5a00`}}))
+ add(3,'<div class="t">Keep them on the GPU.</div><div class="card" style="position:absolute;left:290px;top:575px;width:700px;height:112px;border:3px solid #ff7a1f;border-radius:20px"></div>'+cells,(s,t)=>{const c=s.qa('.g i');c.forEach((e,i)=>{const k=hot.indexOf(i);if(k>=0){const x=io((t-.5-k*.08)/1.1),r=e.offsetLeft+250,y=e.offsetTop+250;e.style.cssText=`background:#ff7618;box-shadow:0 0 40px #ff5a00;transform:translate(${(322+k*82-r)*x}px,${(605-y)*x}px)`}else e.style.opacity=mix(1,.35,ease((t-.5)/1))})})
+ add(4.4,'<div class="t">17% faster. Same laptop.</div><div class="lane" style="top:270px"><p><span>hot-experts</span><b></b></p><div><i style="background:#ff7618"></i></div></div><div class="lane" style="top:450px"><p><span>Standard llama.cpp</span><b></b></p><div><i style="background:#8b7468"></i></div></div><p style="position:absolute;left:90px;bottom:48px;font-size:24px;color:#cdbbb0">Tokens per second, LFM2 8B on a 4 GB graphics card, average of 3 runs for hot-experts</p>',(s,t)=>s.qa('.lane').forEach((l,i)=>{const v=[30.5,26][i],x=ease((t-.4)/2.4);l.querySelector('i').style.width=v/30.5*100*x+'%';l.querySelector('b').textContent=(v*x).toFixed(1)}))}
+const DUR=S.at(-1).at+S.at(-1).d
+window.seek=t=>S.forEach(s=>{const l=t-s.at,on=l>=0&&l<s.d;s.e.style.visibility=on?'visible':'hidden';if(on){s.draw(s,l);const T=s.q('.t');if(T){const x=ease(l/.6);T.style.cssText=`opacity:${x};transform:translateX(${-50*(1-x)}px)`}s.e.style.opacity=l>s.d-.25&&s!==S.at(-1)?(s.d-l)/.25:1}})
+seek(0)
+</script>

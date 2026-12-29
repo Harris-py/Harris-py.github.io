@@ -2,6 +2,7 @@
 
 My project website: https://harris-py.github.io
 
-To change it, edit `PROJECTS` in `build.py`, then run `python3 build.py`.
+- To change the text or order, edit `PROJECTS` in `build.py`, then run `python3 build.py`.
+- Front pages for each project are drawn in `make/covers.html`, and the short films in `make/films.html`.
 
-The Geist font is under the SIL Open Font License, see `fonts/`.
+The Instrument Sans and Martian Mono fonts are under the SIL Open Font License 1.1: https://github.com/Instrument/instrument-sans and https://github.com/evilmartians/mono
