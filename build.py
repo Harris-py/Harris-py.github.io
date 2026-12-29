@@ -2,6 +2,8 @@
 """Builds index.html and projects/*.html. Edit PROJECTS, then run: python3 build.py"""
 from html import escape as h
 from pathlib import Path
+from hashlib import md5
+V=lambda f:f+"?v="+md5(Path(f).read_bytes()).hexdigest()[:8]  # new address when a file changes, so browsers never mix old and new
 GH='https://github.com/Harris-py/'
 PROJECTS=[
 dict(slug='zimma',
@@ -167,21 +169,27 @@ def page(title,desc,body,root='',cls='',img='cover-zimma',top=''):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070707">
 <title>{h(title)}</title><meta name="description" content="{h(desc)}"><meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:image" content="https://harris-py.github.io/img/{img}.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ea3428'/%3E%3Cpath d='M10 8v16M22 8v16M10 16h12' stroke='white' stroke-width='4.5'/%3E%3C/svg%3E">
-<link rel="preload" href="{root}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{root}style.css"></head><body class="{cls}"{top}>
+<link rel="preload" href="{root}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{root}{V("style.css")}"></head><body class="{cls}"{top}>
 <header><a class="me" href="{root or './'}">Muhammad Haris</a><nav><a href="{root or './'}#projects">Projects</a><a href="https://github.com/Harris-py">GitHub</a><a href="mailto:m.haris2124@gmail.com">Email</a></nav></header>
 <main>{body}</main>
 <footer><p>Looking for an internship.</p><a href="mailto:m.haris2124@gmail.com">m.haris2124@gmail.com</a><small>Muhammad Haris, Lahore</small></footer>
-<script src="{root}site.js" defer></script></body></html>'''
+<script src="{root}{V("site.js")}" defer></script>{'<script src="'+V('scene.js')+'" defer></script>' if cls=="home" else ""}</body></html>'''
 def show(p,root='',eager=False):
     c=f'<img class="cover" src="{root}img/cover-{p["slug"]}.webp" width="1600" height="900" alt="{h(p["name"])}: {h(p["line"])}" loading="{"eager" if eager else "lazy"}">'
     if not p['film']: return f'<div class="show">{c}</div>'
     return f'<div class="show film"><video muted playsinline preload="none" aria-label="Short film about {h(p["name"])}"><source src="{root}media/{p["film"]}.mp4" type="video/mp4"></video>{c}<button type="button" aria-label="Play film"></button></div>'
 def stack(p): return '<ul class="stack">'+''.join(f'<li>{h(x)}</li>' for x in p['stack'].split(', '))+'</ul>'
-panels=''.join(f'''<section class="panel" style="--bg:{p['bg']};--fg:{p['fg']}"><div class="in">{show(p,eager=i==0)}<div class="cap"><h2><a href="projects/{p['slug']}.html">{h(p['name'])}</a></h2><p>{h(p['line'])}</p>{stack(p)}</div></div></section>''' for i,p in enumerate(PROJECTS[:FEATURED]))
+SPLIT={'emu8086-lab-studio':['EMU8086','Lab Studio'],'oncovariant':['Onco','Variant AI']}  # names drawn on two lines
+def drawn(p):
+    l=SPLIT.get(p['slug'],[p['name']])
+    return f'<svg class="name" style="--n:{len(l)}" role="img" aria-label="{h(p["name"])}"><text>'+''.join(f'<tspan x=".03em" y="{.8+.95*i:.2f}em">{h(x)}</tspan>' for i,x in enumerate(l))+'</text></svg>'
+panels=''.join(f'''<section class="proj" id="{p['slug']}" style="--bg:{p['bg']};--fg:{p['fg']}"><div class="stage"><div class="pin"><h2><a href="projects/{p['slug']}.html">{drawn(p)}</a></h2><div class="cap"><p>{h(p['line'])}</p>{stack(p)}</div></div></div><div class="reel"><div class="in">{show(p,eager=i==0)}</div></div></section>''' for i,p in enumerate(PROJECTS[:FEATURED]))
+dots='<nav class="dots" aria-label="Jump to a project"><a href="#top" aria-label="Top"></a>'+''.join(f'<a href="#{p["slug"]}" aria-label="{h(p["name"])}"></a>' for p in PROJECTS[:FEATURED])+'</nav>'
 cards=''.join(f'''<article class="card">{show(p)}<h3><a href="projects/{p['slug']}.html">{h(p['name'])}</a></h3><p>{h(p['line'])}</p></article>''' for p in PROJECTS[FEATURED:])
 SKILLS=[('Languages','Python, C, C++, Rust, TypeScript, JavaScript, Java, SQL'),('AI and machine learning','Model training, fine-tuning, PyTorch, TensorFlow, scikit-learn'),('Web','Node.js, React, FastAPI, Flask'),('Databases','PostgreSQL, SQLite, MongoDB, Supabase'),('Tools','Git, Docker, Linux, Claude Code'),('Hardware','ESP32, Arduino, Raspberry Pi, embedded systems')]
 Path('index.html').write_text(page('Muhammad Haris | AI student in Lahore','AI student at NIIT Lahore who builds software, AI tools and robots.',f'''
-<section class="hero"><canvas id="balls" aria-hidden="true"></canvas><div class="say"><h1>I build things people use.</h1><p>I am Muhammad Haris, an AI student at NIIT Lahore. About 200 students run their labs on my software.</p></div></section>
+<canvas id="balls" aria-hidden="true"></canvas>{dots}<button class="sound" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound off</span></button>
+<section class="hero" id="top"><div class="say"><h1>I build things people use.</h1><p>I am Muhammad Haris, an AI student at NIIT Lahore. About 200 students run their labs on my software.</p></div></section>
 <div id="projects">{panels}</div>
 <section class="more"><h2>More projects</h2><div class="grid">{cards}</div></section>
 <section class="about"><div><h2>Experience</h2><dl><dt>Robotics Instructor, NASTP</dt><dd>July 2026 to now</dd><dt>Robotics Head, NIIT Robotics Society</dt><dd>2025 to 2026</dd><dt>Second prize, HackX LUMS</dt><dd>2026, with Zimma</dd></dl></div>
